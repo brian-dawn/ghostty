@@ -148,8 +148,9 @@ pub fn build(b: *std.Build) !void {
         const lib_shared = try buildpkg.GhosttyLib.initShared(b, &deps);
         const lib_static = try buildpkg.GhosttyLib.initStatic(b, &deps);
 
-        // We shouldn't have this guard but we don't currently
-        // build on macOS this way ironically so we need to fix that.
+        // Install library. On non-Darwin, install both shared and static.
+        // When used as a dependency, always install the static lib so
+        // dep.artifact("ghostty") works (needed for embedded consumers).
         if (!config.target.result.os.tag.isDarwin()) {
             lib_shared.installHeader(); // Only need one header
             lib_shared.install("libghostty.so");
